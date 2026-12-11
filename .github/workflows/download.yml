@@ -1,0 +1,53 @@
+name: Download media
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: '1–5 публичных ссылок, каждая с новой строки. В публичном репозитории результат доступен читателям.'
+        required: true
+        type: string
+      quality:
+        description: 'Качество (верхний предел)'
+        type: choice
+        default: '720'
+        options: ['720','1080','480','best','mp3']
+permissions:
+  contents: read
+concurrency:
+  group: local-media-download
+  cancel-in-progress: false
+jobs:
+  download:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate download runner
+        run: node --test actions-download.test.mjs
+      - name: Install verified tools
+        shell: pwsh
+        run: ./Update.ps1
+      - name: Download selected URLs
+        id: media
+        env:
+          MEDIA_URLS: ${{ inputs.urls }}
+          MEDIA_QUALITY: ${{ inputs.quality }}
+        run: node actions-download.mjs
+      - name: Save results
+        if: always() && steps.media.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-media-files
+          path: |
+            actions-output/*
+            !actions-output/*.part
+            !actions-output/*.ytdl
+            !actions-output/*.temp
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: warn

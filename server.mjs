@@ -4,6 +4,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {randomUUID,randomBytes} from 'node:crypto';
+import {validURL,options} from './download-options.mjs';
+export {validURL,options} from './download-options.mjs';
 export const ROOT=path.dirname(fileURLToPath(import.meta.url));
 const port=Number(process.env.PORT||8765), token=randomBytes(24).toString('hex');
 const data=process.env.MEDIA_DATA||path.join(ROOT,'data');fs.mkdirSync(data,{recursive:true});
@@ -14,8 +16,6 @@ for(const j of state.jobs)if(['running','queued'].includes(j.status))j.status='i
 let active=null, analyzing=0, closing=false;const children=new Set();
 function save(){fs.writeFileSync(stateFile+'.tmp',JSON.stringify(state,null,2));fs.renameSync(stateFile+'.tmp',stateFile);}
 save();
-export function validURL(raw){const u=new URL(raw);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)throw Error('Нужна ссылка HTTP или HTTPS без пароля');return u.href;}
-export function options(quality){if(!['best','1080','720','480','mp3'].includes(quality))throw Error('Неизвестное качество');return quality==='mp3'?['-f','bestaudio/best','-x','--audio-format','mp3','--audio-quality','0']:['-f',quality==='best'?'bv*+ba/b':`bv*[height<=${quality}]+ba/b[height<=${quality}]`,'--merge-output-format','mkv'];}
 function common(){return ['--ignore-config','--no-plugin-dirs','--no-colors','--socket-timeout','20','--retries','3','--fragment-retries','3','--ffmpeg-location',path.join(ROOT,'bin'),'--js-runtimes',`node:${process.execPath}`];}
 function tool(args){const c=spawn(path.join(ROOT,'bin','yt-dlp.exe'),[...common(),...args],{cwd:ROOT,windowsHide:true,stdio:['ignore','pipe','pipe']});children.add(c);c.once('close',()=>children.delete(c));c.once('error',()=>children.delete(c));return c;}
 function kill(child){if(!child?.pid)return; if(process.platform==='win32'){const p=spawn('taskkill',['/PID',String(child.pid),'/T','/F'],{windowsHide:true});p.on('error',()=>child.kill());}else child.kill('SIGTERM');}
