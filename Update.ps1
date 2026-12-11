@@ -6,7 +6,11 @@ function VerifiedDownload($url,$sumUrl,$name,$destination){
  $tmp=$destination+'.new'
  Invoke-WebRequest $url -UseBasicParsing -OutFile $tmp
  $s=(Invoke-WebRequest $sumUrl -UseBasicParsing).Content
- $line=($s -split "`n" | Where-Object { $_.Trim().EndsWith('  '+$name) } | Select-Object -First 1)
+ # GitHub serves checksum assets as application/octet-stream. PowerShell can
+ # return bytes, so decode before splitting lines instead of converting to numbers.
+ if($s -is [byte[]]){$s=[System.Text.Encoding]::UTF8.GetString($s)}
+ $pattern='^([0-9a-fA-F]{64})\s+\*?'+[regex]::Escape($name)+'$'
+ $line=($s -split "`n" | Where-Object { $_.Trim() -match $pattern } | Select-Object -First 1)
  if(!$line){throw "Checksum not found: $name"}
  $expected=($line.Trim() -split '\s+')[0]
  if((Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash -ne $expected){throw "Checksum mismatch: $name"}
