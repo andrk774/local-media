@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import {spawn,spawnSync} from 'node:child_process';
+import {argumentsFor,execute} from './actions-download.mjs';
 const root=process.cwd();fs.mkdirSync(path.join(root,'data'),{recursive:true});const dir=fs.mkdtempSync(path.join(root,'data','test-'));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 test('Local API, actual download, MP3, duplicates, cancellation, restart',async()=>{
@@ -17,6 +18,10 @@ test('Local API, actual download, MP3, duplicates, cancellation, restart',async(
  const state=()=>fetch(base+'/api/state').then(r=>r.json());
  async function waitDone(){for(let i=0;i<150;i++){const s=await state();if(s.jobs.every(j=>!['queued','running'].includes(j.status)))return s;await sleep(200);}throw Error('timeout downloading');}
  try{
+ const actionsFolder=path.join(dir,'actions');fs.mkdirSync(actionsFolder);
+ const outcome=await execute(argumentsFor(url,'720',actionsFolder,1,root),root,actionsFolder);
+ assert.equal(outcome.ok,true,'Actions must accept a direct MP4 without reported height');
+ assert(fs.readdirSync(actionsFolder).some(name=>name.endsWith('.mp4')));
  await start();assert.equal((await fetch(base)).status,200);
  await post('settings',{paused:true},403,{'X-Local-Token':'bad'});
  await post('settings',{paused:true},403,{Origin:'https://evil.invalid'});
