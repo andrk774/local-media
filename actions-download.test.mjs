@@ -14,6 +14,7 @@ test('download arguments keep URLs out of shell and output templates',()=>{
  const args=argumentsFor(url,'720','output',1,'.');
  assert.equal(args.at(-1),url); assert.equal(args.at(-2),'--');
  assert.ok(args.includes('--no-playlist'));assert.ok(args.includes('300M'));
+ assert.equal(args[args.indexOf('--playlist-items')+1],'1');
  assert.ok(!args.find(x=>x.startsWith('01-')).includes('example.org'));
  assert.throws(()=>argumentsFor(url,'--exec=bad','output',1,'.'));
 });

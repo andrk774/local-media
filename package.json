@@ -1,1 +1,13 @@
-{"name":"local-media","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test test.mjs"},"engines":{"node":">=22"}}
+{
+  "name": "local-media",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test.mjs quick-video.test.mjs chrome-login.test.mjs actions-download.test.mjs",
+    "test:downloads": "node --test --test-concurrency=2 test.mjs quick-video.test.mjs chrome-login.test.mjs actions-download.test.mjs formats.integration.test.mjs queue-edge.test.mjs resume.integration.test.mjs login-queue.integration.test.mjs",
+    "test:browser": "node browser-test.mjs && node browser-media-check.mjs && node browser-extension-check.mjs"
+  },
+  "engines": {"node": ">=22"}
+}

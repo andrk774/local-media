@@ -27,7 +27,7 @@ export async function inputLinks(raw, resolve = lookup) {
   return links;
 }
 export function argumentsFor(url,quality,folder,index,root) {
-  return ['--ignore-config','--no-plugin-dirs','--no-cache-dir','--no-colors','--no-progress','--socket-timeout','20','--retries','1','--fragment-retries','1','--ffmpeg-location',path.join(root,'bin'),'--js-runtimes',`node:${process.execPath}`,...options(quality),'--no-playlist','--max-filesize','300M','--restrict-filenames','--windows-filenames','--no-overwrites','-P',folder,'-o',String(index).padStart(2,'0')+'-%(id).80B.%(ext)s','--',url];
+  return ['--ignore-config','--no-plugin-dirs','--no-cache-dir','--no-colors','--no-progress','--socket-timeout','20','--retries','1','--fragment-retries','1','--ffmpeg-location',path.join(root,'bin'),'--js-runtimes',`node:${process.execPath}`,...options(quality),'--no-playlist','--playlist-items','1','--max-filesize','300M','--restrict-filenames','--windows-filenames','--no-overwrites','-P',folder,'-o',String(index).padStart(2,'0')+'-%(id).80B.%(ext)s','--',url];
 }
 async function folderBytes(folder) { let sum=0; for(const name of await readdir(folder)) { const info=await stat(path.join(folder,name)); if(info.isFile())sum+=info.size; } return sum; }
 export function execute(args, root, folder) {

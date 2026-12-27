@@ -1,1 +1,53 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Медиа Локально</title><link rel="stylesheet" href="/style.css"></head><body><div class="layout"><aside><div class="brand"><b>М</b><span>Медиа<br>Локально</span></div><p class="tag">ВАША ЛИЧНАЯ МЕДИАТЕКА</p><nav><a href="#new">＋ Новая загрузка</a><a href="#queue">▤ Очередь и история</a><a href="#settings">⚙ Настройки</a></nav><div class="aside-bottom"><span class="dot"></span> Работает на вашем ПК<p>Файлы остаются у вас.<br>Без облачного хранения.</p><button id="stop" class="quiet">Завершить работу</button></div></aside><main><header><span>Локальный загрузчик</span><span class="badge">WINDOWS · LOCAL</span></header><section id="new"><div class="eyebrow">СОХРАНИТЕ ТО, ЧТО ВАЖНО</div><h1>По ссылке.<br><em>В вашу папку.</em></h1><p class="intro">Видео, музыка и плейлисты — в одной очереди.</p><div class="card composer"><label for="links">Ссылки на видео или плейлисты</label><textarea id="links" rows="3" placeholder="https://…&#10;Каждая ссылка — с новой строки"></textarea><div class="controls"><label>Формат и качество<select id="quality"><option value="best">Видео · лучшее доступное</option><option value="1080">Видео · до 1080p</option><option value="720">Видео · до 720p</option><option value="480">Видео · до 480p</option><option value="mp3">Аудио · MP3</option></select></label><button id="analyze" class="primary">Проверить ссылки</button><button id="direct">Скачать ссылки</button></div><p class="hint">«Проверить» покажет записи плейлиста и даст выбрать нужные. До 100 записей за один раз. «Скачать ссылки» добавляет по одному видео.</p></div><div id="message" role="status"></div><div id="results" class="card" hidden><div class="section-head"><h2>Выберите записи</h2><label><input id="all" type="checkbox" checked> Все</label></div><div id="items"></div><button id="add" class="primary">Добавить выбранные в очередь</button></div></section><section id="queue"><div class="section-head"><div><div class="eyebrow">ВСЁ ПОД КОНТРОЛЕМ</div><h2>Очередь и история <span id="count"></span></h2></div><button id="pause">Приостановить очередь</button></div><div class="stats"><div><b id="pending">0</b><span>в очереди</span></div><div><b id="completed">0</b><span>сохранено</span></div><div><b id="failed">0</b><span>требуют внимания</span></div></div><p id="pause-note" class="hint" hidden>Очередь на паузе. Текущий файл продолжает скачиваться; следующие ждут.</p><div id="jobs"></div></section><section id="settings" class="card"><h2>Куда сохранять</h2><label for="folder">Папка на этом компьютере</label><div class="folder-row"><input id="folder" placeholder="C:\Users\…\Downloads"><button id="save-folder">Сохранить</button><button id="open-folder">Открыть папку</button></div><p class="hint">Новая папка применяется к следующим заданиям. При закрытии вкладки загрузки продолжаются. Кнопка «Завершить работу» останавливает сервис.</p></section><footer>Медиа Локально · yt-dlp + FFmpeg <span>Поддержка зависит от сайта и доступности материала.</span></footer></main></div><script src="/app.js" type="module"></script></body></html>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Медиа Локально</title><link rel="stylesheet" href="/style.css"></head><body><div class="layout"><aside><div class="brand"><b>М</b><span>Медиа<br>Локально</span></div><p class="tag">ВАША ЛИЧНАЯ МЕДИАТЕКА</p><nav><a href="#new">＋ Новая загрузка</a><a href="#queue">▤ Очередь и история</a><a href="#settings">⚙ Настройки</a></nav><div class="aside-bottom"><span class="dot"></span> Работает на вашем ПК<p>Файлы остаются у вас.<br>Без облачного хранения.</p><button id="stop" class="quiet">Завершить работу</button></div></aside><main><header><span>Локальный загрузчик</span><span class="badge">WINDOWS · LOCAL</span></header><section id="new"><div class="eyebrow">ВИДЕО И ПЛЕЙЛИСТЫ</div>
+<h1>Скачать <em>видео</em></h1>
+<div class="card composer">
+  <label for="links">Ссылки на видео или плейлисты</label>
+  <div class="paste-row">
+    <textarea id="links" rows="3" placeholder="Вставьте одну или несколько ссылок" spellcheck="false" autocomplete="off" aria-describedby="link-count"></textarea>
+    <button id="paste" type="button">Вставить</button>
+  </div>
+  <div id="link-count" role="status"></div>
+  <div id="preview" class="video-preview" aria-live="polite" hidden>
+    <div class="poster"><span id="poster-site">YouTube</span><img id="cover" alt="" referrerpolicy="no-referrer" hidden></div>
+    <div class="preview-info">
+      <div class="preview-site" id="site-name">YOUTUBE</div>
+      <h2 id="video-title"></h2>
+      <span id="video-author"></span>
+      <a id="source" target="_blank" rel="noopener noreferrer">Открыть оригинал ↗</a>
+    </div>
+  </div>
+  <div class="controls">
+    <label>Формат и качество
+      <select id="quality">
+        <option value="best">Видео · лучшее доступное</option>
+        <optgroup label="MP4">
+          <option value="mp4-2160">MP4 · до 2160p (4K)</option>
+          <option value="mp4-1440">MP4 · до 1440p</option>
+          <option value="mp4-1080">MP4 · до 1080p</option>
+          <option value="mp4-720">MP4 · до 720p</option>
+          <option value="mp4-480">MP4 · до 480p</option>
+          <option value="mp4-360">MP4 · до 360p</option>
+        </optgroup>
+        <optgroup label="Исходный формат">
+          <option value="1080">Видео · до 1080p</option>
+          <option value="720">Видео · до 720p</option>
+          <option value="480">Видео · до 480p</option>
+        </optgroup>
+        <option value="mp3">Аудио · MP3</option>
+      </select>
+    </label>
+    <button id="direct" class="primary">Скачать ссылки</button>
+    <button id="analyze">Проверить ссылки</button>
+  </div>
+  <p class="hint">До 100 ссылок через пробел, табуляцию или с новой строки. Число одновременных загрузок можно изменить в очереди. Для выбора роликов и качества нажмите «Проверить ссылки». По прямой ссылке без вариантов качества файл сохраняется в исходном разрешении.</p>
+  <details class="addon"><summary>Расширение Chrome для восьми видеоплощадок</summary>
+    <p>Поддерживаются ссылки на ролики YouTube, VK Видео, Instagram, TikTok, RUTUBE, ОК, Vimeo и Dailymotion.</p>
+    <p>Откройте <code>chrome://extensions</code>, включите режим разработчика и нажмите «Загрузить распакованное расширение». Выберите <code id="addon-folder">chrome-extension</code>. Если расширение уже установлено, нажмите значок обновления на его карточке.</p>
+    <p>На странице ролика нажмите значок «Медиа Локально» в меню расширений и выберите качество. На YouTube есть и кнопка под видео. Подтвердите загрузку здесь.</p>
+  </details>
+</div><div id="message" role="status"></div><div id="results" class="card" hidden><div class="section-head"><h2>Выберите записи</h2><label><input id="all" type="checkbox" checked> Все</label></div><p class="hint format-hint">Для отдельных роликов можно задать предел MP4. Размер примерный и зависит от выбранных дорожек.</p><div id="items"></div><button id="add" class="primary">Добавить выбранные в очередь</button></div></section><section id="queue"><div class="section-head"><div><div class="eyebrow">ВСЁ ПОД КОНТРОЛЕМ</div><h2>Очередь и история <span id="count"></span></h2></div><div class="queue-controls">
+  <label for="parallel">Скачивать одновременно</label>
+  <select id="parallel" disabled><option value="1">1 видео</option><option value="2" selected>2 видео</option><option value="3">3 видео</option><option value="4">4 видео</option></select>
+  <button id="pause">Приостановить очередь</button>
+</div></div>
+<div class="stats"><div><b id="running">0</b><span>скачивается</span></div><div><b id="pending">0</b><span>ожидают</span></div><div><b id="completed">0</b><span>сохранено</span></div><div><b id="failed">0</b><span>требуют внимания</span></div></div><p id="pause-note" class="hint" hidden>Очередь на паузе. Запущенные загрузки продолжаются. Новые задания ждут.</p><div id="jobs"></div></section><section id="settings" class="card"><h2>Куда сохранять</h2><label for="folder">Папка на этом компьютере</label><div class="folder-row"><input id="folder" placeholder="C:\Users\…\Downloads"><button id="save-folder">Сохранить</button><button id="open-folder">Открыть папку</button></div><div id="folder-status" role="status"></div><p class="hint">Новая папка применяется к следующим заданиям. При закрытии вкладки загрузки продолжаются. Кнопка «Завершить работу» останавливает сервис.</p></section><footer>Медиа Локально · yt-dlp + FFmpeg <span>Поддержка зависит от сайта и доступности материала.</span></footer></main></div><script src="/app.js" type="module"></script></body></html>

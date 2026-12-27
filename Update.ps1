@@ -18,7 +18,7 @@ function VerifiedDownload($url,$sumUrl,$name,$destination){
 }
 Write-Output 'Updating yt-dlp. Stop the local service before updating.'
 VerifiedDownload 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe' 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS' 'yt-dlp.exe' (Join-Path $bin 'yt-dlp.exe')
-if(!(Test-Path (Join-Path $bin 'ffmpeg.exe'))){
+if(!(Test-Path (Join-Path $bin 'ffmpeg.exe')) -or !(Test-Path (Join-Path $bin 'ffprobe.exe'))){
  Write-Output 'Downloading FFmpeg (about 200 MB)...'
  $zip=Join-Path $bin 'ffmpeg.zip'
  VerifiedDownload 'https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip' 'https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/checksums.sha256' 'ffmpeg-master-latest-win64-gpl.zip' $zip

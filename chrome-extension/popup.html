@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Медиа Локально</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header><b aria-hidden="true">М</b>Медиа Локально</header>
+  <main>
+    <strong id="site">Текущая вкладка</strong>
+    <p id="notice" role="status"></p>
+    <label for="quality">Качество видео</label>
+    <select id="quality" disabled>
+      <option value="best">Лучшее доступное</option>
+      <option value="mp4-2160">MP4 · до 2160p (4K)</option>
+      <option value="mp4-1440">MP4 · до 1440p</option>
+      <option value="mp4-1080">MP4 · до 1080p</option>
+      <option value="mp4-720">MP4 · до 720p</option>
+      <option value="mp4-480">MP4 · до 480p</option>
+      <option value="mp4-360">MP4 · до 360p</option>
+    </select>
+    <button id="transfer" type="button" disabled>Открыть в загрузчике ↗</button>
+    <small>Сначала запустите Start.cmd. Загрузка начнётся после подтверждения в приложении.</small>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
