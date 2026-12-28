@@ -55,5 +55,11 @@ main{margin:0 auto}header{margin-bottom:32px}
 .format-hint{margin:-6px 0 10px}
 #message>div{margin-top:6px;font-size:14px;white-space:pre-wrap}
 .preview-site{text-transform:uppercase}
+.local-player{width:min(1000px,94vw);max-height:92vh;overflow:auto;border:1px solid #c4d6d1;border-radius:20px;padding:22px;background:#f8fcfa;color:#193d32}
+.local-player::backdrop{background:#10241dcc;backdrop-filter:blur(5px)}
+.local-player video{display:block;width:100%;max-height:60vh;background:#101716;border-radius:12px}
+.local-player-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.local-player-controls label{max-width:100%;font-size:13px}.local-player-controls input{max-width:100%}
+.local-player h2{font-size:20px;overflow-wrap:anywhere}.local-player [hidden]{display:none}
 .poster span{font-weight:650;letter-spacing:.4px}
 @media(max-width:1050px){.result{grid-template-columns:minmax(0,1fr)}}
