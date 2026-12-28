@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test.mjs quick-video.test.mjs chrome-login.test.mjs actions-download.test.mjs",
-    "test:downloads": "node --test --test-concurrency=2 test.mjs quick-video.test.mjs chrome-login.test.mjs actions-download.test.mjs formats.integration.test.mjs queue-edge.test.mjs resume.integration.test.mjs login-queue.integration.test.mjs",
-    "test:browser": "node browser-test.mjs && node browser-media-check.mjs && node browser-extension-check.mjs"
+    "test": "node --test test.mjs quick-video.test.mjs chrome-login.test.mjs actions-download.test.mjs playback.test.mjs playback-state.test.mjs",
+    "test:downloads": "node --test --test-concurrency=2 test.mjs quick-video.test.mjs chrome-login.test.mjs actions-download.test.mjs formats.integration.test.mjs queue-edge.test.mjs resume.integration.test.mjs login-queue.integration.test.mjs playback.test.mjs playback-state.test.mjs",
+    "test:browser": "node browser-test.mjs && node browser-media-check.mjs && node browser-extension-check.mjs && node browser-playback-check.mjs"
   },
-  "engines": {"node": ">=22"}
+  "engines": {
+    "node": ">=22"
+  }
 }

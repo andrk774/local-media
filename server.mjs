@@ -9,6 +9,7 @@ import {createHash,randomUUID,randomBytes} from 'node:crypto';
 import {validURL,options,mediaVariants} from './download-options.mjs';
 import {splitLinks,originalVideo,watchLink} from './public/youtube.js';
 import {inspectFiles} from './media-files.mjs';
+import {createPlaybackLibrary} from './playback.mjs';
 export {validURL,options} from './download-options.mjs';
 export const ROOT=path.dirname(fileURLToPath(import.meta.url));
 const port=Number(process.env.PORT||8765), token=randomBytes(24).toString('hex');
@@ -16,6 +17,7 @@ const data=process.env.MEDIA_DATA||path.join(ROOT,'data');fs.mkdirSync(data,{rec
 const stateFile=path.join(data,'state.json');
 let state={folder:path.join(ROOT,'downloads'),paused:false,jobs:[]};
 try{state=JSON.parse(fs.readFileSync(stateFile,'utf8'));}catch{}
+const playback=createPlaybackLibrary(id=>state.jobs.find(job=>job.id===id));
 const validParallel=n=>Number.isInteger(n)&&n>=1&&n<=4;
 if(!validParallel(state.parallel))state.parallel=2;
 for(const j of state.jobs){
@@ -130,9 +132,11 @@ const server=http.createServer(async(req,res)=>{try{
  if(req.headers.host!==`127.0.0.1:${port}`&&req.headers.host!==`localhost:${port}`)return json(res,403,{error:'Недопустимый адрес'});
  if(req.headers.origin&&!['http://127.0.0.1:'+port,'http://localhost:'+port].includes(req.headers.origin))return json(res,403,{error:'Посторонний источник запроса'});
  const u=new URL(req.url,'http://127.0.0.1');
+ if(['GET','HEAD'].includes(req.method)&&u.pathname.startsWith('/local-media/'))return await playback.serve(req,res,u);
  if(req.method==='GET'&&u.pathname==='/api/state')return json(res,200,{...state,jobs:state.jobs.map(j=>({...jobView(j),verifying:checks.has(j.id)||!!active.get(j.id)?.verifying})),token,addonFolder:path.join(ROOT,'chrome-extension'),ready:['yt-dlp','ffmpeg','ffprobe'].every(name=>fs.existsSync(path.join(ROOT,'bin',name+'.exe')))});
  if(req.method==='POST'&&u.pathname.startsWith('/api/')){
  if(req.headers['x-local-token']!==token)return json(res,403,{error:'Обновите страницу'});const b=await body(req);
+ if(u.pathname==='/api/playback')return json(res,200,await playback.describe(b.id));
  if(u.pathname==='/api/preview')return json(res,200,await previewInfo(b.url));
   if(u.pathname==='/api/analyze'){
    if(analyzing>=2)return json(res,429,{error:'Дождитесь завершения проверки'});
@@ -281,7 +285,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(u.pathname==='/api/stop'){json(res,200,{ok:true});setTimeout(shutdown,200);return;}
  return json(res,404,{error:'Не найдено'});
  }
- if(req.method==='GET'&&['/','/app.js','/youtube.js','/style.css','/chrome-extension/platforms.js'].includes(u.pathname)){const name=u.pathname==='/'?'index.html':u.pathname.slice(1);res.writeHead(200,{'Content-Type':name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'});fs.createReadStream(name==='chrome-extension/platforms.js'?path.join(ROOT,name):path.join(ROOT,'public',name)).pipe(res);return;}
+ if(req.method==='GET'&&['/','/app.js','/youtube.js','/playback.js','/playback-state.js','/style.css','/chrome-extension/platforms.js'].includes(u.pathname)){const name=u.pathname==='/'?'index.html':u.pathname.slice(1);res.writeHead(200,{'Content-Type':name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'});fs.createReadStream(name==='chrome-extension/platforms.js'?path.join(ROOT,name):path.join(ROOT,'public',name)).pipe(res);return;}
  json(res,404,{error:'Не найдено'});
  }catch(e){json(res,400,{error:e.message});}});
 function shutdown(){

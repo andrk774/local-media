@@ -18,6 +18,7 @@ try {
   const staticFiles=new Map([
     ['/','public/index.html'],['/style.css','public/style.css'],
     ['/app.js','public/app.js'],['/youtube.js','public/youtube.js'],
+    ['/playback.js','public/playback.js'],['/playback-state.js','public/playback-state.js'],
     ['/chrome-extension/platforms.js','chrome-extension/platforms.js']
   ]);
   context.on('page',page=>page.on('pageerror',e=>errors.push(e.message)));

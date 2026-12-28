@@ -1,4 +1,6 @@
 import {watchLink,fromHelper,siteVideo,splitLinks,originalVideo} from './youtube.js';
+import {createLocalPlayer} from './playback.js';
+const localPlayer=createLocalPlayer(api);
 const $=id=>document.getElementById(id);let state,items=[],polling=false,stopped=false;
 function message(s,bad=false){$('message').textContent=s;$('message').className=bad?'bad':'';}
 function watchAnchor(url){
@@ -84,6 +86,7 @@ async function refresh(){if(polling||stopped)return;polling=true;try{const r=awa
  if(j.recovery&&j.status!=='done')content.append(el('div',j.recovery+'. Сохраняем новую копию.','meta'));
  if(j.recovery&&j.previousFiles?.length)content.append(el('small','Предыдущий путь · '+j.previousFiles.join('\n')));
  if(j.error)content.append(jobError(j));if(j.status==='done')content.append(el('small',j.files?.join('\n')||j.folder));card.append(content);
+ if(j.status==='done'&&j.files?.length){const play=el('button','Смотреть');play.onclick=()=>localPlayer.open(j.id,play);card.append(play);}
  if(j.status==='done'&&state.parallel){
    const verify=el('button','Проверить файл');
    verify.disabled=!!j.verifying;
