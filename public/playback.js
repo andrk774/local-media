@@ -20,9 +20,9 @@ export function createLocalPlayer(api) {
   dialog.append(header, video, controls, status, note); document.body.append(dialog);
   let store; try { store = localStorage; } catch { store = { getItem: () => null, setItem() {} }; }
   const history = playbackHistory(store);
-  let selected, listing = [], generation = 0, blob, origin, jobId, lastSave = 0;
+  let selected, listing = [], generation = 0, subtitleGeneration = 0, blob, origin, jobId, lastSave = 0;
   function save() { if (selected) history.save(selected.key, video.currentTime, video.duration); }
-  function releaseSubtitle() { if (blob) URL.revokeObjectURL(blob); blob = null; video.querySelectorAll('track').forEach(track => track.remove()); }
+  function releaseSubtitle() { subtitleGeneration++; if (blob) URL.revokeObjectURL(blob); blob = null; video.querySelectorAll('track').forEach(track => track.remove()); }
   function closePlayer() {
     generation++; save(); video.pause(); video.removeAttribute('src'); video.load(); releaseSubtitle(); selected = null;
     if (dialog.open) dialog.close();
@@ -58,17 +58,17 @@ export function createLocalPlayer(api) {
   video.addEventListener('timeupdate', () => { if (Date.now() - lastSave > 5000) { save(); lastSave = Date.now(); } });
   video.addEventListener('pause', save); video.addEventListener('ended', save); window.addEventListener('pagehide', save);
   subtitleFile.onchange = async () => {
-    const file = subtitleFile.files[0], current = selected, version = generation;
+    const file = subtitleFile.files[0], current = selected, version = generation, subtitleVersion = ++subtitleGeneration;
     if (!file || !selected) return;
     try {
       if (file.size > 2 * 1024 * 1024) throw Error('Для субтитров выберите файл до 2 МБ.');
       const text = toVtt(await file.text());
-      if (current !== selected || version !== generation || !dialog.open) return;
+      if (current !== selected || version !== generation || subtitleVersion !== subtitleGeneration || !dialog.open) return;
       releaseSubtitle(); blob = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
       const track = make('track'); track.kind = 'subtitles'; track.label = file.name; track.srclang = 'und'; track.src = blob; track.default = true;
-      track.addEventListener('load', () => { if (current !== selected) return; track.track.mode = 'showing'; trackOptions(); });
+      track.addEventListener('load', () => { if (current !== selected || track.parentNode !== video) return; track.track.mode = 'showing'; trackOptions(); });
       video.append(track); status.textContent = 'Субтитры добавлены локально.';
-    } catch (error) { if (current === selected && version === generation && dialog.open) status.textContent = error.message; }
+    } catch (error) { if (current === selected && version === generation && subtitleVersion === subtitleGeneration && dialog.open) status.textContent = error.message; }
   };
   return {
     async open(id, trigger) {
