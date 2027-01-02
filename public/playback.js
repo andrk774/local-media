@@ -15,9 +15,10 @@ export function createLocalPlayer(api) {
   const subtitleLabel = make('label', 'Добавить субтитры с ПК');
   const subtitleFile = make('input'); subtitleFile.type = 'file'; subtitleFile.accept = '.srt,.vtt'; subtitleLabel.append(subtitleFile);
   const reset = make('button', 'Сначала');
+  const limitNote = make('p'); limitNote.className = 'hint'; limitNote.hidden = true;
   const note = make('p', 'Файлы воспроизводятся с вашего ПК. Дорожки доступны, если их поддерживает браузер. Для остальных форматов используйте внешний плеер.'); note.className = 'hint';
   const controls = make('div'); controls.className = 'local-player-controls'; controls.append(files, audio, subtitles, subtitleLabel, reset);
-  dialog.append(header, video, controls, status, note); document.body.append(dialog);
+  dialog.append(header, video, controls, status, limitNote, note); document.body.append(dialog);
   let store; try { store = localStorage; } catch { store = { getItem: () => null, setItem() {} }; }
   const history = playbackHistory(store);
   let selected, listing = [], generation = 0, subtitleGeneration = 0, blob, origin, jobId, lastSave = 0;
@@ -73,10 +74,15 @@ export function createLocalPlayer(api) {
   return {
     async open(id, trigger) {
       if (dialog.open) closePlayer();
+      limitNote.hidden = true;
       const version = ++generation; origin = trigger; jobId = id; title.textContent = 'Просмотр файла'; status.textContent = 'Подготавливаю файл…'; files.replaceChildren(); dialog.showModal();
       try {
         const data = await api('playback', { id });
         if (version !== generation || !dialog.open) return;
+        if (data.truncated) {
+          limitNote.textContent = `В списке первые ${data.files.length} медиафайлов. Остальные можно открыть из папки.`;
+          limitNote.hidden = false;
+        }
         listing = data.files; listing.forEach((file, i) => files.add(new Option(file.name, String(i)))); files.hidden = listing.length < 2; select(0);
       } catch (error) { if (version === generation && dialog.open) status.textContent = error.message; }
     },
