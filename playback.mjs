@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
+const MAX_PLAYBACK_FILES = 100;
 const types = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.ogv': 'video/ogg', '.mov': 'video/quicktime', '.mkv': 'video/x-matroska', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wav': 'audio/wav', '.ogg': 'audio/ogg' };
 const problem = (message, status = 400) => Object.assign(Error(message), { status });
 const fingerprint = info => `${info.dev}:${info.ino}:${info.size}:${info.mtimeMs}`;
@@ -25,11 +26,14 @@ export function createPlaybackLibrary(findJob, now = Date.now) {
   }
   async function describe(id) {
     const job = findJob(id);
-    if (!job || job.status !== 'done' || !job.files?.length) throw problem('Выберите сохранённый файл из истории.');
+    if (!job || job.status !== 'done' || !Array.isArray(job.files) || !job.files.length) throw problem('Выберите сохранённый файл из истории.');
     for (const [key, value] of tickets) if (value.expires < now()) tickets.delete(key);
     const files = [];
-    for (let index = 0; index < Math.min(job.files.length, 100); index++) {
-      if (!types[path.extname(job.files[index]).toLowerCase()]) continue;
+    let truncated = false;
+    for (let index = 0; index < job.files.length; index++) {
+      const name = job.files[index];
+      if (typeof name !== 'string' || !types[path.extname(name).toLowerCase()]) continue;
+      if (files.length === MAX_PLAYBACK_FILES) { truncated = true; break; }
       const { file, type, info } = await resolve(id, index);
       while (tickets.size >= 256) tickets.delete(tickets.keys().next().value);
       const ticket = randomBytes(24).toString('hex');
@@ -37,7 +41,7 @@ export function createPlaybackLibrary(findJob, now = Date.now) {
       files.push({ key: `${id}:${index}:${info.size}:${info.mtimeMs}`, name: path.basename(file), type, size: info.size, url: '/local-media/' + ticket });
     }
     if (!files.length) throw problem('Нет поддерживаемых медиафайлов. Откройте папку и используйте внешний плеер.');
-    return { title: job.title, files };
+    return { title: job.title, files, truncated };
   }
   async function serve(req, res, url) {
     const ticket = tickets.get(url.pathname.slice('/local-media/'.length));

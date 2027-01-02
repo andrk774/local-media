@@ -1,10 +1,34 @@
 import test from 'node:test';
+import { createPlaybackLibrary } from './playback.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+
+test('the playback limit counts media, keeping original history indices', async t => {
+  const folder = await mkdtemp(path.resolve('playback-limit-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const sample = path.join(folder, 'sample.MP4');
+  const sidecar = path.join(folder, 'info.txt');
+  await writeFile(sample, 'video');
+  const job = { status: 'done', folder, files: [...Array(100).fill(sidecar), sample] };
+  const library = createPlaybackLibrary(() => job);
+  const first = await library.describe('saved');
+  assert.equal(first.files.length, 1);
+  assert.match(first.files[0].key, /^saved:100:/);
+  assert.equal(first.truncated, false);
+
+  job.files.push(...Array(99).fill(sample), sidecar);
+  const exact = await library.describe('saved');
+  assert.equal(exact.files.length, 100);
+  assert.equal(exact.truncated, false);
+  job.files.push(sample);
+  const capped = await library.describe('saved');
+  assert.equal(capped.files.length, 100);
+  assert.equal(capped.truncated, true);
+});
 
 test('local player serves only completed library files, supports byte ranges, and requires a capability', async () => {
   const parent = path.resolve('data'); await mkdir(parent, { recursive: true });
